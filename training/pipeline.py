@@ -209,14 +209,14 @@ def stage_finetune(args):
         for i, layer in enumerate(base.layers):
             layer.trainable = i >= cut and not isinstance(layer, tf.keras.layers.BatchNormalization)
         lr = tf.keras.optimizers.schedules.CosineDecay(1e-5, P2 * len(train_ds))
-        model.compile(tf.keras.optimizers.Adam(lr), "sparse_categorical_crossentropy", ["accuracy"])
+        model.compile(optimizer=tf.keras.optimizers.Adam(lr), loss="sparse_categorical_crossentropy", metrics=["accuracy"])
 
     model, base = build()
     if os.path.exists(f"{out}/current.weights.h5"):
         if state["phase"] == 2:
             set_phase2(model, base)
         else:
-            model.compile(tf.keras.optimizers.Adam(1e-3), "sparse_categorical_crossentropy", ["accuracy"])
+            model.compile(optimizer=tf.keras.optimizers.Adam(1e-3), loss="sparse_categorical_crossentropy", metrics=["accuracy"])
         model.load_weights(f"{out}/current.weights.h5")
         if os.path.exists(f"{out}/optimizer.npz") and state["phase"] == 2:
             # restore the Adam state (moments and step count) so the cosine schedule continues correctly
@@ -228,7 +228,7 @@ def stage_finetune(args):
                     v.assign(saved[k])
         log(f"{arch}: resumed in phase {state['phase']} after {state['epochs_done_phase']} epochs")
     else:
-        model.compile(tf.keras.optimizers.Adam(1e-3), "sparse_categorical_crossentropy", ["accuracy"])
+        model.compile(optimizer=tf.keras.optimizers.Adam(1e-3), loss="sparse_categorical_crossentropy", metrics=["accuracy"])
 
     class Control(tf.keras.callbacks.Callback):
         def __init__(self):
