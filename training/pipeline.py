@@ -116,7 +116,10 @@ def make_pipelines(arch):
     import tensorflow as tf
     AUTOTUNE = tf.data.AUTOTUNE
     if arch == "resnet50":
-        post = lambda x: tf.keras.applications.resnet50.preprocess_input(x)
+        # ResNet50 "caffe" preprocessing written out in plain TensorFlow: RGB -> BGR, subtract ImageNet means.
+        # (keras.applications.resnet50.preprocess_input fails inside tf.data under Keras 3.)
+        mean = tf.constant([103.939, 116.779, 123.68], tf.float32)
+        post = lambda x: tf.cast(x, tf.float32)[..., ::-1] - mean
     else:
         post = lambda x: x          # Keras EfficientNet expects 0-255 and normalises internally
 
