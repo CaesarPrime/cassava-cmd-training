@@ -1,8 +1,8 @@
 name: Train cassava model
- 
+
 on:
   workflow_dispatch:
- 
+
 jobs:
   data:
     runs-on: ubuntu-latest
@@ -27,12 +27,13 @@ jobs:
         if: always()
         with:
           name: split
-          path: work/splits.csv
+          path: |
+            work/splits.csv
             work/table_data_split.csv
             work/data_report.json
           retention-days: 30
           if-no-files-found: ignore
- 
+
   effnet1:
     needs: data
     runs-on: ubuntu-latest
@@ -65,7 +66,7 @@ jobs:
           path: work/efficientnetb0
           retention-days: 7
           if-no-files-found: ignore
- 
+
   effnet2:
     needs: effnet1
     runs-on: ubuntu-latest
@@ -102,7 +103,7 @@ jobs:
           path: work/efficientnetb0
           retention-days: 7
           if-no-files-found: ignore
- 
+
   effnet3:
     needs: effnet2
     runs-on: ubuntu-latest
@@ -139,7 +140,7 @@ jobs:
           path: work/efficientnetb0
           retention-days: 7
           if-no-files-found: ignore
- 
+
   effnet4:
     needs: effnet3
     runs-on: ubuntu-latest
@@ -177,7 +178,7 @@ jobs:
           path: work/efficientnetb0
           retention-days: 7
           if-no-files-found: ignore
- 
+
   resnet1:
     needs: data
     runs-on: ubuntu-latest
@@ -210,7 +211,7 @@ jobs:
           path: work/resnet50
           retention-days: 7
           if-no-files-found: ignore
- 
+
   resnet2:
     needs: resnet1
     runs-on: ubuntu-latest
@@ -247,7 +248,7 @@ jobs:
           path: work/resnet50
           retention-days: 7
           if-no-files-found: ignore
- 
+
   resnet3:
     needs: resnet2
     runs-on: ubuntu-latest
@@ -285,7 +286,7 @@ jobs:
           path: work/resnet50
           retention-days: 7
           if-no-files-found: ignore
- 
+
   extras:
     needs: data
     runs-on: ubuntu-latest
@@ -318,7 +319,7 @@ jobs:
           path: work/extras
           retention-days: 7
           if-no-files-found: ignore
- 
+
   evaluate:
     needs: [effnet4, resnet3, extras]
     if: always() && needs.effnet4.result == 'success'
