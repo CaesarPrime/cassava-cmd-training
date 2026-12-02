@@ -1,0 +1,376 @@
+name: Train cassava model
+ 
+on:
+  workflow_dispatch:
+ 
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      WORK: ${{ github.workspace }}/work
+      DATA_DIR: ${{ github.workspace }}/cassava_data
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: pip install -r training/requirements-train.txt
+      - name: Download, clean and split the dataset
+        run: python training/pipeline.py data
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: split
+          path: work/splits.csv
+            work/table_data_split.csv
+            work/data_report.json
+          retention-days: 30
+          if-no-files-found: ignore
+ 
+  effnet1:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      WORK: ${{ github.workspace }}/work
+      DATA_DIR: ${{ github.workspace }}/cassava_data
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: pip install -r training/requirements-train.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: split
+          path: work
+      - name: Fine-tune efficientnetb0 (part 1 of 4)
+        timeout-minutes: 330
+        run: python training/pipeline.py finetune --arch efficientnetb0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ckpt-efficientnetb0-1
+          path: work/efficientnetb0
+          retention-days: 7
+          if-no-files-found: ignore
+ 
+  effnet2:
+    needs: effnet1
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      WORK: ${{ github.workspace }}/work
+      DATA_DIR: ${{ github.workspace }}/cassava_data
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: pip install -r training/requirements-train.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: split
+          path: work
+      - uses: actions/download-artifact@v4
+        with:
+          name: ckpt-efficientnetb0-1
+          path: work/efficientnetb0
+      - name: Fine-tune efficientnetb0 (part 2 of 4)
+        timeout-minutes: 330
+        run: python training/pipeline.py finetune --arch efficientnetb0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ckpt-efficientnetb0-2
+          path: work/efficientnetb0
+          retention-days: 7
+          if-no-files-found: ignore
+ 
+  effnet3:
+    needs: effnet2
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      WORK: ${{ github.workspace }}/work
+      DATA_DIR: ${{ github.workspace }}/cassava_data
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: pip install -r training/requirements-train.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: split
+          path: work
+      - uses: actions/download-artifact@v4
+        with:
+          name: ckpt-efficientnetb0-2
+          path: work/efficientnetb0
+      - name: Fine-tune efficientnetb0 (part 3 of 4)
+        timeout-minutes: 330
+        run: python training/pipeline.py finetune --arch efficientnetb0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ckpt-efficientnetb0-3
+          path: work/efficientnetb0
+          retention-days: 7
+          if-no-files-found: ignore
+ 
+  effnet4:
+    needs: effnet3
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      WORK: ${{ github.workspace }}/work
+      DATA_DIR: ${{ github.workspace }}/cassava_data
+      TRAIN_BUDGET_MIN: "240"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: pip install -r training/requirements-train.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: split
+          path: work
+      - uses: actions/download-artifact@v4
+        with:
+          name: ckpt-efficientnetb0-3
+          path: work/efficientnetb0
+      - name: Fine-tune efficientnetb0 (part 4 of 4)
+        timeout-minutes: 330
+        run: python training/pipeline.py finetune --arch efficientnetb0 --final
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ckpt-efficientnetb0-4
+          path: work/efficientnetb0
+          retention-days: 7
+          if-no-files-found: ignore
+ 
+  resnet1:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      WORK: ${{ github.workspace }}/work
+      DATA_DIR: ${{ github.workspace }}/cassava_data
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: pip install -r training/requirements-train.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: split
+          path: work
+      - name: Fine-tune resnet50 (part 1 of 3)
+        timeout-minutes: 330
+        run: python training/pipeline.py finetune --arch resnet50 --phase2-epochs 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ckpt-resnet50-1
+          path: work/resnet50
+          retention-days: 7
+          if-no-files-found: ignore
+ 
+  resnet2:
+    needs: resnet1
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      WORK: ${{ github.workspace }}/work
+      DATA_DIR: ${{ github.workspace }}/cassava_data
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: pip install -r training/requirements-train.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: split
+          path: work
+      - uses: actions/download-artifact@v4
+        with:
+          name: ckpt-resnet50-1
+          path: work/resnet50
+      - name: Fine-tune resnet50 (part 2 of 3)
+        timeout-minutes: 330
+        run: python training/pipeline.py finetune --arch resnet50 --phase2-epochs 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ckpt-resnet50-2
+          path: work/resnet50
+          retention-days: 7
+          if-no-files-found: ignore
+ 
+  resnet3:
+    needs: resnet2
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      WORK: ${{ github.workspace }}/work
+      DATA_DIR: ${{ github.workspace }}/cassava_data
+      TRAIN_BUDGET_MIN: "240"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: pip install -r training/requirements-train.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: split
+          path: work
+      - uses: actions/download-artifact@v4
+        with:
+          name: ckpt-resnet50-2
+          path: work/resnet50
+      - name: Fine-tune resnet50 (part 3 of 3)
+        timeout-minutes: 330
+        run: python training/pipeline.py finetune --arch resnet50 --phase2-epochs 10 --final
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ckpt-resnet50-3
+          path: work/resnet50
+          retention-days: 7
+          if-no-files-found: ignore
+ 
+  extras:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      WORK: ${{ github.workspace }}/work
+      DATA_DIR: ${{ github.workspace }}/cassava_data
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: pip install -r training/requirements-train.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: split
+          path: work
+      - name: ImageNet-only and hand-crafted features
+        timeout-minutes: 330
+        run: python training/pipeline.py extras
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extras
+          path: work/extras
+          retention-days: 7
+          if-no-files-found: ignore
+ 
+  evaluate:
+    needs: [effnet4, resnet3, extras]
+    if: always() && needs.effnet4.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      WORK: ${{ github.workspace }}/work
+      DATA_DIR: ${{ github.workspace }}/cassava_data
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: pip install -r training/requirements-train.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: split
+          path: work
+      - uses: actions/download-artifact@v4
+        with:
+          name: ckpt-efficientnetb0-4
+          path: work/efficientnetb0
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: ckpt-resnet50-3
+          path: work/resnet50
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: extras
+          path: work/extras
+      - name: SVM, baselines, metrics and figures
+        timeout-minutes: 330
+        run: python training/pipeline.py evaluate 2>&1 | tee work/evaluate_log.txt
+      - name: Collect results
+        if: always()
+        run: |
+          mkdir -p cassava_results
+          cp -r work/results work/models cassava_results/ 2>/dev/null || true
+          cp work/evaluate_log.txt work/*/state.json cassava_results/ 2>/dev/null || true
+          for a in efficientnetb0 resnet50; do [ -f work/$a/state.json ] && cp work/$a/state.json cassava_results/state_$a.json; done
+          ls -R cassava_results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cassava_results
+          path: cassava_results
+          retention-days: 30
+          if-no-files-found: ignore
