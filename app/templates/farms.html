@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}My farms{% endblock %}
+{% block body %}
+<section class="card">
+  <h1>My farms</h1>
+  {% if farms %}
+  <table><tr><th>Farm name</th><th>LGA</th><th>State</th></tr>
+  {% for f in farms %}<tr><td>{{ f['farm_name'] }}</td><td>{{ f['lga'] }}</td><td>{{ f['state'] }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>No farms registered yet.</p>{% endif %}
+  <h2>Add a farm</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Farm name <input name="farm_name" required></label>
+    <label>Local government area (LGA) <input name="lga" required></label>
+    <label>State <input name="state" required value="Rivers"></label>
+    <button type="submit">Add farm</button>
+  </form>
+</section>
+{% endblock %}

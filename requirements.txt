@@ -1,0 +1,13 @@
+# Web application
+flask>=3.0
+bcrypt>=4.1
+gunicorn>=22.0      # production server (Linux)
+pillow>=10.0
+numpy>=1.26
+scikit-learn>=1.4
+joblib>=1.3
+tensorflow>=2.15    # needed to run the EfficientNet feature extractor
+# Testing
+pytest>=8.0
+# Training only (installed in Google Colab by the notebook)
+# imbalanced-learn, scikit-image, kaggle, pandas, matplotlib, scipy

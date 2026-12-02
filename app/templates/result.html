@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Result{% endblock %}
+{% block body %}
+<section class="card result">
+  <h1>Diagnosis result</h1>
+  <img class="leaf" src="{{ url_for('image', image_id=p['image_id']) }}" alt="Uploaded cassava leaf">
+  {% if confident %}
+    <p class="class {{ 'cmd' if p['disease_class']=='CMD' else '' }}">{{ info['name'] }}</p>
+  {% else %}
+    <p class="class uncertain">Uncertain result</p>
+    <p class="hint">Most likely class: {{ info['name'] }}</p>
+  {% endif %}
+  <p>Confidence: {{ pct }}%</p>
+  <progress class="bar" max="100" value="{{ pct }}">{{ pct }}%</progress>
+  <h2>What to do</h2>
+  <p class="advice">{{ p['advice'] }}</p>
+  <p class="meta">Prediction no. {{ p['prediction_id'] }} &middot; {{ p['prediction_date'] }}{% if p['farm_name'] %} &middot; {{ p['farm_name'] }}{% endif %}</p>
+  {% if p['confirmed_class'] %}<p class="meta">Reviewed by {{ p['reviewer_name'] }}: {{ p['confirmed_class'] }}</p>{% endif %}
+  <p><a class="button" href="{{ url_for('predict') }}">Diagnose another leaf</a></p>
+</section>
+{% endblock %}

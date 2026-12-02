@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block body %}
+<section class="card">
+  <h1>Administrator dashboard</h1>
+  <p>Total predictions: <strong>{{ total }}</strong></p>
+  <div class="grid">
+    <div><h2>Predictions by class</h2>
+      <table><tr><th>Class</th><th>Count</th></tr>
+      {% for r in by_class %}<tr><td>{{ names[r['disease_class']]['name'] }}</td><td>{{ r['n'] }}</td></tr>{% else %}<tr><td colspan="2">No data yet</td></tr>{% endfor %}
+      </table></div>
+    <div><h2>CMD predictions by LGA</h2>
+      <table><tr><th>LGA</th><th>CMD cases</th></tr>
+      {% for r in by_lga %}<tr><td>{{ r['lga'] }}</td><td>{{ r['n'] }}</td></tr>{% else %}<tr><td colspan="2">No data yet</td></tr>{% endfor %}
+      </table></div>
+    <div><h2>CMD predictions by month</h2>
+      <table><tr><th>Month</th><th>CMD cases</th></tr>
+      {% for r in by_month %}<tr><td>{{ r['m'] }}</td><td>{{ r['n'] }}</td></tr>{% else %}<tr><td colspan="2">No data yet</td></tr>{% endfor %}
+      </table></div>
+  </div>
+  <h2>Open alerts</h2>
+  <table><tr><th>Alert</th><th>Date</th><th>Farmer</th><th>Farm / LGA</th><th>Level</th><th></th></tr>
+  {% for a in alerts %}
+    <tr><td>{{ a['alert_id'] }}</td><td>{{ a['alert_date'] }}</td><td>{{ a['full_name'] }}</td>
+      <td>{{ a['farm_name'] or '-' }} {% if a['lga'] %}({{ a['lga'] }}){% endif %}</td><td>{{ a['alert_level'] }}</td>
+      <td><form method="post" action="{{ url_for('resolve_alert', alert_id=a['alert_id']) }}" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button type="submit">Mark resolved</button></form></td></tr>
+  {% else %}<tr><td colspan="6">No open alerts</td></tr>{% endfor %}
+  </table>
+  <h2>Users</h2>
+  <table><tr><th>Name</th><th>Username</th><th>Role</th><th>Change role</th></tr>
+  {% for u in users %}
+    <tr><td>{{ u['full_name'] }}</td><td>{{ u['username'] }}</td><td>{{ u['role'] }}</td>
+      <td><form method="post" action="{{ url_for('change_role', user_id=u['user_id']) }}" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <select name="role">{% for r in ('farmer','agent','admin') %}<option {{ 'selected' if r==u['role'] }}>{{ r }}</option>{% endfor %}</select>
+        <button type="submit">Save</button></form></td></tr>
+  {% endfor %}
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}History{% endblock %}
+{% block body %}
+<section class="card">
+  <h1>My diagnosis history</h1>
+  {% if rows %}
+  <table>
+    <tr><th>No.</th><th>Date</th><th>Farm</th><th>Predicted class</th><th>Confidence</th><th>Expert review</th></tr>
+    {% for r in rows %}
+    <tr><td><a href="{{ url_for('result', prediction_id=r['prediction_id']) }}">{{ r['prediction_id'] }}</a></td>
+        <td>{{ r['prediction_date'] }}</td><td>{{ r['farm_name'] or '-' }}</td>
+        <td>{{ names[r['disease_class']]['name'] }}</td><td>{{ '%.1f' % (r['confidence']*100) }}%</td>
+        <td>{{ r['confirmed_class'] or 'Not yet reviewed' }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>You have not diagnosed any leaves yet.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Cassava Mosaic Disease Prediction{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Cassava Mosaic Disease Prediction System</div>
+  {% if g.user %}
+  <nav>
+    <a href="{{ url_for('predict') }}">Diagnose</a>
+    <a href="{{ url_for('history') }}">History</a>
+    <a href="{{ url_for('farms') }}">My farms</a>
+    {% if g.user['role'] in ('agent','admin') %}<a href="{{ url_for('review') }}">Review</a>{% endif %}
+    {% if g.user['role'] == 'admin' %}<a href="{{ url_for('admin') }}">Dashboard</a>{% endif %}
+    <a href="{{ url_for('logout') }}">Log out</a>
+  </nav>
+  {% endif %}
+</header>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<p class="flash {{ cat }}">{{ m }}</p>{% endfor %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

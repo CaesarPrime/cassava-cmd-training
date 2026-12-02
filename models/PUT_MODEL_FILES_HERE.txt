@@ -1,0 +1,5 @@
+Copy the four files from the "models" folder of cassava_cmd_output.zip (downloaded from Google Colab) into this folder:
+  effnet_feature_extractor.keras
+  svm_pipeline.joblib
+  svm_binary_pipeline.joblib
+  model_info.json

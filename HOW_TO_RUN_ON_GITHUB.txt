@@ -1,0 +1,19 @@
+HOW TO RUN THE TRAINING ON GITHUB (account: CaesarPrime)
+
+1. New repository: github.com/new -> name "cassava-cmd-training" -> Public -> Create.
+   (Public is free for unlimited Actions minutes. Your Kaggle key is NOT in the files, so nothing secret is exposed.)
+2. Upload files: on the empty repo page click "uploading an existing file", drag in EVERYTHING inside this
+   folder (README.md, requirements.txt, HOW_TO_RUN_ON_GITHUB.txt, and the folders app, models, tests, training)
+   -> Commit changes.
+3. Workflow file: Add file -> Create new file. Type the name exactly:  .github/workflows/train.yml
+   Open training/train_workflow_COPY_INTO_GITHUB.yml on your computer, copy ALL of it, paste -> Commit changes.
+4. Secrets: Settings -> Secrets and variables -> Actions -> New repository secret
+      Name KAGGLE_USERNAME   Secret = the "username" value inside kaggle.json
+      Name KAGGLE_KEY        Secret = the "key" value inside kaggle.json
+5. Run: Actions tab -> (enable workflows if asked) -> "Train cassava model" -> Run workflow -> Run workflow.
+6. Wait. The EfficientNet training is split into 4 jobs of up to 6 hours each, so the whole run can take
+   about 20 to 26 hours. You can close the browser; it keeps running.
+7. When "evaluate" shows a green tick: open the run, scroll to "Artifacts", download "cassava_results",
+   and upload that zip in our chat.
+
+If any job shows a red X, click it, copy the last 40 lines of the log (or screenshot them) and send them to me.

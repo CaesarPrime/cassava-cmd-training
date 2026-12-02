@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Review predictions{% endblock %}
+{% block body %}
+<section class="card">
+  <h1>Predictions awaiting expert review</h1>
+  {% if rows %}
+  <table>
+    <tr><th>No.</th><th>Farmer</th><th>Farm / LGA</th><th>Predicted</th><th>Confidence</th><th>Confirm class</th></tr>
+    {% for r in rows %}
+    <tr><td><a href="{{ url_for('result', prediction_id=r['prediction_id']) }}">{{ r['prediction_id'] }}</a></td>
+      <td>{{ r['full_name'] }}</td><td>{{ r['farm_name'] or '-' }} {% if r['lga'] %}({{ r['lga'] }}){% endif %}</td>
+      <td>{{ r['disease_class'] }}</td><td>{{ '%.1f' % (r['confidence']*100) }}%</td>
+      <td><form method="post" action="{{ url_for('review_submit', prediction_id=r['prediction_id']) }}" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <select name="confirmed_class">{% for c in codes %}<option {{ 'selected' if c==r['disease_class'] }}>{{ c }}</option>{% endfor %}</select>
+        <button type="submit">Save</button></form></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>There are no predictions waiting for review.</p>{% endif %}
+</section>
+{% endblock %}
